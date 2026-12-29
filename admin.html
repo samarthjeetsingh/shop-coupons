@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Shop admin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <form id="login">
+      <h1>Owner login</h1>
+      <input id="email" type="email" placeholder="Email" required>
+      <input id="password" type="password" placeholder="Password" required>
+      <button>Log in</button>
+    </form>
+
+    <form id="check" hidden>
+      <h1>Check a coupon</h1>
+      <input id="code" placeholder="Coupon code" required>
+      <button>Check</button>
+    </form>
+
+    <div id="message"></div>
+    <button id="use" type="button" hidden>Mark as used</button>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+const db = supabase.createClient(
+  "https://vlreotoboqgxrnmufyzr.supabase.co",
+  "sb_publishable_-oZtaR1kOCzH-LuP2wer3Q_hBlk2HQ_",
+  {
+    auth: {
+      storageKey: "better-choice-admin-auth"
+    }
+  }
+);
+    const $ = (id) => document.getElementById(id);
+    let coupon = null;
+
+    function show(text, kind) {
+      $("message").textContent = text;
+      $("message").className = "status " + kind;
+    }
+
+    $("login").onsubmit = async (e) => {
+      e.preventDefault();
+      const { error } = await db.auth.signInWithPassword({
+        email: $("email").value,
+        password: $("password").value,
+      });
+      if (error) return show("Wrong email or password", "bad");
+      $("login").hidden = true;
+      $("check").hidden = false;
+      show("", "");
+    };
+
+    $("check").onsubmit = async (e) => {
+      e.preventDefault();
+      $("use").hidden = true;
+      const code = $("code").value.trim().toUpperCase();
+      const { data, error } = await db.from("coupons")
+        .select("*").eq("code", code).maybeSingle();
+
+      if (error) return show("Could not check. Try again.", "bad");
+      if (!data) return show("Code not found", "bad");
+      if (data.used_at) return show("Already used", "bad");
+      if (new Date(data.expires_at) < new Date()) return show("Expired", "warn");
+
+      coupon = data;
+      show("VALID for " + data.name, "ok");
+      $("use").hidden = false;
+    };
+
+    $("use").onclick = async () => {
+      const { error } = await db.from("coupons")
+        .update({ used_at: new Date().toISOString() })
+        .eq("id", coupon.id);
+      if (error) return show("Could not save. Try again.", "bad");
+      $("use").hidden = true;
+      show("Marked as used", "ok");
+    };
+  </script>
+</body>
+</html>

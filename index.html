@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Get your coupon</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Thank you for shopping with us 🌸</h1>
+    <p>Enter your details to get a discount coupon for your next visit.</p>
+
+    <form id="signup-form">
+      <label for="name">Your name</label>
+      <input id="name" type="text" required maxlength="60">
+
+      <label for="phone">WhatsApp number</label>
+      <input id="phone" type="tel" required inputmode="numeric"
+             pattern="[6-9][0-9]{9}" maxlength="10"
+             placeholder="10-digit mobile number">
+
+      <label class="consent">
+        <input type="checkbox" required>
+        Yes, send me offers on WhatsApp. I can say STOP anytime.
+      </label>
+
+      <button type="submit" id="submit-btn">Get my coupon</button>
+      <p id="error" class="error" hidden></p>
+    </form>
+
+    <section id="result" hidden>
+      <p>Your coupon code</p>
+      <div id="code" class="code"></div>
+      <p id="valid-till"></p>
+      <p>Take a screenshot and show it at the counter.</p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+</body>
+</html>
