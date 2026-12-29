@@ -1,6 +1,6 @@
 # Shop Coupon System
 
-A QR-based coupon system built for my own ladies wear shop, to bring offline customers back.
+A QR-based coupon system that helps local businesses bring offline customers back. First built for my own ladies wear shop.
 
 **Live demo:** https://samarthjeetsingh.github.io/shop-coupons/
 
